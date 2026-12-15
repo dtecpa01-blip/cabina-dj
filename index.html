@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cabina DJ</title>
+<meta name="theme-color" content="#ff4a2b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:#ff4a2b;--blue:#2346ff;--bg:light-dark(#fff,#111);--card:light-dark(#f4f2f1,#1d1c1c);--ink:light-dark(#121212,#f5f3f2);--mute:light-dark(#5d5856,#a9a3a0);--line:light-dark(#e2dedc,#2c2a2a);--onred:#121212}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,.big{font-family:"Archivo Black",Inter,sans-serif;font-weight:400;line-height:1.05;margin:0}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* Cabina (banda roja) */
+.booth{background:var(--red);color:var(--onred);padding:calc(env(safe-area-inset-top) + 14px) 18px 22px}
+.top{display:flex;align-items:center;gap:10px;max-width:720px;margin:auto}
+.top h1{font-size:26px;flex:1}
+.air{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;background:#121212;color:#fff;border-radius:99px;padding:6px 12px}
+.air i{width:9px;height:9px;border-radius:50%;background:#5d5856}
+.on .air i{background:#3dff8b}
+.talking .air i{background:var(--red);animation:pulse .8s infinite alternate}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.12);display:grid;place-items:center;cursor:pointer}
+.stage{max-width:720px;margin:18px auto 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.face{width:92px;height:92px;border-radius:50%;background:#121212;display:grid;place-items:center;position:relative}
+.eq{display:flex;gap:5px;align-items:flex-end;height:38px}
+.eq b{width:7px;border-radius:4px;background:var(--red);height:20%;transition:height .2s}
+.talking .eq b{animation:eq .5s infinite alternate}
+.on:not(.talking) .eq b{height:35%}
+.eq b:nth-child(2){animation-delay:.15s}.eq b:nth-child(3){animation-delay:.3s}.eq b:nth-child(4){animation-delay:.05s}.eq b:nth-child(5){animation-delay:.22s}
+.caption{font-size:21px;font-weight:600;line-height:1.3;min-height:3.9em;display:flex;align-items:center}
+.caption.you{font-style:italic;opacity:.75}
+@keyframes eq{from{height:15%}to{height:100%}}
+@keyframes pulse{to{opacity:.3}}
+
+main{max-width:720px;margin:auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 30px)}
+.now{background:var(--card);border-radius:22px;padding:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--line)}
+.tag.sp{background:#1ed760;color:#121212}.tag.yt{background:#ff0033;color:#fff}
+.now h2{font-size:27px;margin:10px 0 4px;overflow-wrap:anywhere}
+.now p{margin:0;color:var(--mute);font-weight:500}
+#ytbox{margin-top:14px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;display:none}
+#ytbox.show{display:block}
+.ctrl{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:18px}
+.ctrl button{border:0;border-radius:50%;width:56px;height:56px;display:grid;place-items:center;background:var(--bg);cursor:pointer}
+.ctrl .main{width:76px;height:76px;background:var(--ink);color:var(--bg)}
+.ctrl .mic.listening{background:var(--red);color:#121212}
+.power{width:100%;border:0;border-radius:18px;background:var(--ink);color:var(--bg);font:20px "Archivo Black",sans-serif;padding:18px;margin-top:16px;cursor:pointer}
+
+form.ask{display:flex;gap:8px;margin-top:16px}
+.ask input{flex:1;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;min-height:48px}
+.ask button,.btn{border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;padding:0 18px;min-height:48px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.hint{color:var(--mute);font-size:14px;margin:8px 2px 0}
+
+h3{font-size:14px;font-weight:700;margin:26px 0 10px;color:var(--mute)}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:14px;min-height:52px;font-weight:700;font-size:15px;cursor:pointer;padding:6px 4px}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#121212}
+ol.next{list-style:none;margin:0;padding:0}
+.next li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.next li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next small{color:var(--mute)}
+.status{margin-top:14px;padding:12px 14px;border-radius:14px;background:light-dark(#fff1ee,#2a1613);font-size:14px;display:none}
+.status.show{display:block}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Configuración */
+dialog{border:0;padding:0;width:100%;max-width:720px;height:100%;max-height:100%;margin:0 auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.sethead{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;border-bottom:1px solid var(--line)}
+.sethead h2{flex:1;font-size:22px}
+.setbody{padding:6px 18px calc(env(safe-area-inset-bottom) + 40px)}
+.setbody section{border-bottom:1px solid var(--line);padding:18px 0}
+.setbody h4{margin:0 0 4px;font-size:18px}
+.setbody p{margin:0 0 12px;color:var(--mute);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+.setbody input[type=text],.setbody select,.setbody textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+input[type=range]{width:100%;accent-color:var(--red)}
+code{background:var(--card);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:14px}
+details{border:2px solid var(--line);border-radius:14px;padding:4px 14px;margin:10px 0}
+summary{font-weight:700;padding:10px 0;cursor:pointer}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;margin:8px 0}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+.pls{max-height:220px;overflow:auto}
+ol.steps{padding-left:20px;margin:6px 0 12px;font-size:14px}
+ol.steps li{margin:4px 0}
+.ok{color:light-dark(#0b7a3b,#3dff8b);font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="booth" id="booth">
+  <div class="top">
+    <h1 id="djname">Nova</h1>
+    <span class="air"><i></i><span id="airtxt">Fuera del aire</span></span>
+    <button class="iconbtn" id="openset" aria-label="Configuración">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+  </div>
+  <div class="stage">
+    <div class="face" aria-hidden="true"><div class="eq"><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="caption" id="caption" aria-live="polite">Tu DJ personal te espera. Enciende la cabina para empezar.</div>
+  </div>
+</header>
+
+<main>
+  <div class="now">
+    <span class="tag" id="srctag">Sin música</span>
+    <h2 id="ttl">Nada sonando</h2>
+    <p id="art">Elige un estilo y enciende la cabina</p>
+    <div id="ytbox"><div id="ytplayer"></div></div>
+    <div class="ctrl" id="ctrl" hidden>
+      <button id="mic" class="mic" aria-label="Hablarle al DJ">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button id="play" class="main" aria-label="Pausar">
+        <svg id="icpause" width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        <svg id="icplay" width="30" height="30" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="skip" aria-label="Siguiente canción">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6v12l8.5-6zM16 6h2v12h-2z"/></svg>
+      </button>
+    </div>
+    <button class="power" id="power">Encender la cabina</button>
+  </div>
+
+  <form class="ask" id="ask">
+    <input id="askin" type="text" placeholder="Pídele algo: «más intenso», «pon algo de Shakira»" autocomplete="off" enterkeyhint="send">
+    <button type="submit">Pedir</button>
+  </form>
+  <p class="hint">También puedes decir: «siguiente», «pausa», «qué suena», «habla menos».</p>
+  <div class="status" id="status" role="status"></div>
+
+  <h3>Estilo</h3>
+  <div class="chips" id="chips"></div>
+
+  <h3>Lo que viene</h3>
+  <ol class="next" id="next"><li><small>La cola aparece al encender la cabina.</small></li></ol>
+</main>
+
+<dialog id="set">
+  <div class="sethead">
+    <h2>Configuración</h2>
+    <button class="btn" id="saveset">Guardar</button>
+  </div>
+  <div class="setbody">
+    <section>
+      <h4>Tu DJ</h4>
+      <p>La voz y la personalidad que te acompañan.</p>
+      <div class="grid2">
+        <div><label for="f-dj">Nombre del DJ</label><input type="text" id="f-dj" maxlength="24"></div>
+        <div><label for="f-name">Cómo te llama (opcional)</label><input type="text" id="f-name" maxlength="24" placeholder="Tu nombre"></div>
+        <div><label for="f-persona">Personalidad</label><select id="f-persona"></select></div>
+        <div><label for="f-region">Forma de hablar</label><select id="f-region"></select></div>
+      </div>
+      <label for="f-voice">Voz</label>
+      <select id="f-voice"></select>
+      <div class="grid2">
+        <div><label for="f-rate">Velocidad</label><input type="range" id="f-rate" min="0.7" max="1.4" step="0.05"></div>
+        <div><label for="f-pitch">Tono</label><input type="range" id="f-pitch" min="0.5" max="1.5" step="0.05"></div>
+      </div>
+      <label for="f-freq">¿Cada cuánto habla?</label>
+      <select id="f-freq">
+        <option value="1">Antes de cada canción</option>
+        <option value="2">Cada 2 canciones</option>
+        <option value="3">Cada 3 canciones</option>
+        <option value="0">Solo cuando cambias de estilo</option>
+      </select>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="testvoice" type="button">Probar la voz</button></div>
+    </section>
+
+    <section>
+      <h4>Spotify</h4>
+      <p>Tu Cabina le da órdenes a la app de Spotify de tu celular. Hace falta Spotify Premium.</p>
+      <div id="sp-off">
+        <ol class="steps">
+          <li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> e inicia sesión.</li>
+          <li>Pulsa «Create app». Pon cualquier nombre y descripción.</li>
+          <li>En «Redirect URIs» pega exactamente esto: <code id="redir"></code> <button class="btn ghost" type="button" id="copyredir" style="min-height:36px;padding:0 12px">Copiar</button></li>
+          <li>Marca «Web API», acepta y guarda.</li>
+          <li>Copia el «Client ID» de tu app y pégalo aquí abajo.</li>
+        </ol>
+        <label for="f-client">Client ID</label>
+        <input type="text" id="f-client" autocomplete="off" spellcheck="false">
+        <div class="row" style="margin-top:12px"><button class="btn" type="button" id="spconnect">Conectar Spotify</button></div>
+      </div>
+      <div id="sp-on" hidden>
+        <p class="ok">Spotify conectado.</p>
+        <label for="f-device">Reproducir en</label>
+        <div class="row"><select id="f-device" style="flex:1"></select><button class="btn ghost" type="button" id="refreshdev">Buscar</button></div>
+        <p style="margin-top:8px">Si tu celular no aparece, abre la app de Spotify, pon cualquier canción un segundo y pulsa «Buscar».</p>
+        <div class="row"><button class="btn ghost" type="button" id="loadpls">Cargar mis playlists</button><button class="btn ghost" type="button" id="spout">Desconectar</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h4>Música de cada estilo</h4>
+      <p>Para cada estilo elige tus playlists de Spotify y pega enlaces de YouTube o YouTube Music (playlists o canciones, uno por línea). Si no eliges nada, el DJ busca por géneros.</p>
+      <div id="stylecfg"></div>
+    </section>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
