@@ -1,6 +1,7 @@
 import { STYLES, PERSONAS, REGIONS, line, parse } from './dj.js';
 import { sp, redirectUri } from './spotify.js';
 import { yt, parseLinks } from './youtube.js';
+import { speakCloud, stopCloud, unlockAudio, cloudVoices, AZURE_DEFAULT } from './tts.js';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -11,7 +12,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('cabina.' + k, JSON.stringify(v)); } catch {} },
 };
 
-const DEFAULTS = { dj: 'Nova', name: '', persona: 'energetico', region: 'neutro', voice: '', rate: 1, pitch: 1, freq: 1, clientId: '', device: '', style: 'concentracion', styles: {} };
+const DEFAULTS = { dj: 'Nova', name: '', persona: 'energetico', region: 'neutro', voice: '', rate: 1, pitch: 1, freq: 1, clientId: '', device: '', tts: 'system', elKey: '', elVoice: '', elModel: 'eleven_multilingual_v2', azKey: '', azRegion: '', azVoice: '', style: 'concentracion', styles: {} };
 let cfg = { ...DEFAULTS, ...store.get('cfg', {}) };
 sp.clientId = cfg.clientId;
 
@@ -42,11 +43,19 @@ function speakOne(text) {
 }
 async function say(text) {
   caption(text);
-  if (!('speechSynthesis' in window) || !text) return;
+  if (!text) return;
   document.body.classList.add('talking');
   $('#airtxt').textContent = cfg.dj + ' hablando';
-  speechSynthesis.cancel();
-  for (const part of text.split(/(?<=[.!?…])\s+/)) if (part.trim()) await speakOne(part);
+  stopCloud();
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  let done = false;
+  if (cfg.tts !== 'system') {
+    try { await speakCloud(text, cfg); done = true; }
+    catch (e) { status((e && e.message ? e.message : 'La voz en la nube falló') + ' Uso la voz del celular mientras tanto.'); }
+  }
+  if (!done && 'speechSynthesis' in window) {
+    for (const part of text.split(/(?<=[.!?…])\s+/)) if (part.trim()) await speakOne(part);
+  }
   document.body.classList.remove('talking');
   $('#airtxt').textContent = S.on ? 'En el aire' : 'Fuera del aire';
 }
@@ -311,6 +320,10 @@ function fillSettings() {
   $('#f-persona').value = cfg.persona; $('#f-region').value = cfg.region;
   $('#f-rate').value = cfg.rate; $('#f-pitch').value = cfg.pitch; $('#f-freq').value = String(cfg.freq);
   $('#f-client').value = cfg.clientId;
+  $('#f-tts').value = cfg.tts; $('#f-elkey').value = cfg.elKey; $('#f-elmodel').value = cfg.elModel;
+  $('#f-elid').value = cfg.elVoice; $('#f-azkey').value = cfg.azKey; $('#f-azregion').value = cfg.azRegion;
+  $('#f-azid').value = cfg.azVoice;
+  showTts();
   $('#redir').textContent = redirectUri();
   $('#sp-off').hidden = sp.connected; $('#sp-on').hidden = !sp.connected;
   renderVoices(); renderStyleCfg();
@@ -322,6 +335,9 @@ function readSettings() {
     persona: $('#f-persona').value, region: $('#f-region').value, voice: $('#f-voice').value,
     rate: +$('#f-rate').value, pitch: +$('#f-pitch').value, freq: +$('#f-freq').value,
     clientId: $('#f-client').value.trim(), device: $('#f-device').value || cfg.device,
+    tts: $('#f-tts').value, elKey: $('#f-elkey').value.trim(), elModel: $('#f-elmodel').value,
+    elVoice: $('#f-elid').value.trim(), azKey: $('#f-azkey').value.trim(), azRegion: $('#f-azregion').value.trim(),
+    azVoice: $('#f-azid').value.trim(),
   });
   for (const d of document.querySelectorAll('#stylecfg details')) {
     const id = d.dataset.sid, prev = styleCfg(id);
@@ -346,9 +362,33 @@ async function loadDevices() {
   } catch (e) { sel.innerHTML = '<option value="">No se pudo leer: ' + esc(e.message) + '</option>'; }
 }
 
+function showTts() {
+  const t = $('#f-tts').value;
+  $('#tts-el').hidden = t !== 'elevenlabs';
+  $('#tts-az').hidden = t !== 'azure';
+  $('#tts-sys').hidden = t !== 'system';
+  $('#f-azid').placeholder = 'Recomendada: ' + (AZURE_DEFAULT[$('#f-region').value] || AZURE_DEFAULT.neutro);
+}
+async function loadCloudVoices(btn, selId, inputId) {
+  readSettings();
+  btn.textContent = 'Cargando…';
+  try {
+    const vs = await cloudVoices(cfg);
+    const sel = $(selId);
+    sel.innerHTML = '<option value="">Elige una voz…</option>' + vs.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('');
+    sel.hidden = false;
+    sel.value = $(inputId).value;
+    sel.onchange = () => { if (sel.value) $(inputId).value = sel.value; };
+    btn.textContent = vs.length + ' voces';
+  } catch (e) { btn.textContent = 'Reintentar'; status(e.message); }
+}
+$('#f-tts').onchange = showTts;
+$('#f-region').onchange = showTts;
+$('#loadel').onclick = e => loadCloudVoices(e.target, '#f-elsel', '#f-elid');
+$('#loadaz').onclick = e => loadCloudVoices(e.target, '#f-azsel', '#f-azid');
 $('#openset').onclick = () => { fillSettings(); $('#set').showModal(); };
 $('#saveset').onclick = () => { readSettings(); $('#set').close(); S.queue = []; if (S.on) status('Guardado. Los cambios de música se notan desde la próxima canción.'); };
-$('#testvoice').onclick = () => { readSettings(); say(lineFor('start')); };
+$('#testvoice').onclick = () => { unlockAudio(); readSettings(); status(''); say(lineFor('start')); };
 $('#copyredir').onclick = async e => { try { await navigator.clipboard.writeText(redirectUri()); e.target.textContent = 'Copiado'; } catch {} };
 $('#spconnect').onclick = async () => { readSettings(); try { await sp.login(); } catch (e) { status(e.message); $('#set').close(); } };
 $('#spout').onclick = () => { sp.logout(); fillSettings(); };
@@ -360,7 +400,7 @@ $('#loadpls').onclick = async e => {
 };
 
 // ---------- Controles ----------
-$('#power').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('')); yt.load('ytplayer'); power(); };
+$('#power').onclick = () => { unlockAudio(); if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('')); yt.load('ytplayer'); power(); };
 $('#play').onclick = togglePlay;
 $('#skip').onclick = async () => { await stopCurrent(); advance('skip'); };
 $('#chips').onclick = e => { const b = e.target.closest('[data-style]'); if (b) setStyle(b.dataset.style); };

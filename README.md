@@ -6,7 +6,7 @@ Tu DJ personal en el celular: una voz en español que presenta cada canción, co
 
 - **Spotify:** la Cabina controla la app de Spotify de tu celular (Spotify Connect). Necesitas Premium y tener la app de Spotify abierta o activa.
 - **YouTube / YouTube Music:** se reproduce dentro de la Cabina con el reproductor oficial. Pega enlaces de playlists o canciones en la configuración de cada estilo.
-- **La voz:** usa las voces en español de tu celular. Elige personalidad (energético, relajado, divertido, elegante) y forma de hablar (neutro, México, Colombia, Argentina, España).
+- **La voz:** elige entre la voz del celular (gratis, robótica), **ElevenLabs** (la más natural) o **Azure** (natural, con acentos de México, Colombia, Argentina y España). Las claves se guardan solo en tu celular. Elige personalidad (energético, relajado, divertido, elegante) y forma de hablar (neutro, México, Colombia, Argentina, España).
 - **Pedidos:** «más intenso», «algo tranquilo», «pon algo de Shakira», «siguiente», «pausa», «qué suena», «habla menos», «habla más», «solo música».
 
 ## Publicarla (GitHub Pages)

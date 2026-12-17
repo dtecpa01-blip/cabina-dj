@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .setbody h4{margin:0 0 4px;font-size:18px}
 .setbody p{margin:0 0 12px;color:var(--mute);font-size:14px}
 label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
-.setbody input[type=text],.setbody select,.setbody textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px}
+.setbody input[type=text],.setbody input[type=password],.setbody select,.setbody textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:46px}
 textarea{min-height:80px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
@@ -166,8 +166,49 @@ ol.steps li{margin:4px 0}
         <div><label for="f-persona">Personalidad</label><select id="f-persona"></select></div>
         <div><label for="f-region">Forma de hablar</label><select id="f-region"></select></div>
       </div>
-      <label for="f-voice">Voz</label>
-      <select id="f-voice"></select>
+      <label for="f-tts">Tipo de voz</label>
+      <select id="f-tts">
+        <option value="system">Voz del celular (gratis, suena robótica)</option>
+        <option value="elevenlabs">ElevenLabs (la más natural)</option>
+        <option value="azure">Azure de Microsoft (natural, con acentos)</option>
+      </select>
+      <div id="tts-sys">
+        <label for="f-voice">Voz del celular</label>
+        <select id="f-voice"></select>
+      </div>
+      <div id="tts-el" hidden>
+        <ol class="steps">
+          <li>Crea una cuenta gratis en <a href="https://elevenlabs.io/app/sign-up" target="_blank" rel="noopener">elevenlabs.io</a>.</li>
+          <li>Ve a <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">API Keys</a>, pulsa «Create API Key» y dale permiso de «Text to Speech» y «Voices» (lectura).</li>
+          <li>Pega la clave aquí y pulsa «Cargar voces».</li>
+        </ol>
+        <label for="f-elkey">Clave de ElevenLabs</label>
+        <input type="password" id="f-elkey" autocomplete="off" spellcheck="false">
+        <label for="f-elmodel">Modelo</label>
+        <select id="f-elmodel">
+          <option value="eleven_multilingual_v2">Multilingual v2 (natural y estable)</option>
+          <option value="eleven_v3">v3 (el más expresivo)</option>
+          <option value="eleven_flash_v2_5">Flash 2.5 (más rápido, gasta la mitad)</option>
+        </select>
+        <label for="f-elid">Voz</label>
+        <div class="row"><input type="text" id="f-elid" placeholder="ID de la voz" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn ghost" type="button" id="loadel">Cargar voces</button></div>
+        <select id="f-elsel" hidden style="margin-top:8px"></select>
+        <p style="margin-top:8px">Para voces nativas en español, busca en la «Voice Library» de ElevenLabs (filtro: Spanish), agrégalas a «My Voices» y vuelve a pulsar «Cargar voces».</p>
+      </div>
+      <div id="tts-az" hidden>
+        <ol class="steps">
+          <li>En <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a> crea un recurso «Speech» con el plan gratis (F0).</li>
+          <li>En «Keys and Endpoint» copia la «Key 1» y la «Location/Region» (por ejemplo, eastus).</li>
+        </ol>
+        <div class="grid2">
+          <div><label for="f-azkey">Clave de Azure</label><input type="password" id="f-azkey" autocomplete="off" spellcheck="false"></div>
+          <div><label for="f-azregion">Región</label><input type="text" id="f-azregion" placeholder="eastus" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <label for="f-azid">Voz</label>
+        <div class="row"><input type="text" id="f-azid" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn ghost" type="button" id="loadaz">Cargar voces</button></div>
+        <select id="f-azsel" hidden style="margin-top:8px"></select>
+      </div>
+      <p style="margin-top:10px">La clave se guarda solo en este celular. No la compartas.</p>
       <div class="grid2">
         <div><label for="f-rate">Velocidad</label><input type="range" id="f-rate" min="0.7" max="1.4" step="0.05"></div>
         <div><label for="f-pitch">Tono</label><input type="range" id="f-pitch" min="0.5" max="1.5" step="0.05"></div>
